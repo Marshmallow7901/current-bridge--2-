@@ -7,6 +7,24 @@ export interface User {
   name: string;
   kycStatus: 'unverified' | 'pending' | 'verified' | 'business_verified';
   internalWallet: string;
+  antiPhishingCode?: string;
+}
+
+export interface WhitelistedWallet {
+  id: string;
+  label: string;
+  address: string;
+  addedAt: string;
+  activeAfter: string;
+}
+
+export interface WhitelistedBankAccount {
+  id: string;
+  label: string;
+  bankName: string;
+  accountNumber: string;
+  addedAt: string;
+  activeAfter: string;
 }
 
 export interface Bank {

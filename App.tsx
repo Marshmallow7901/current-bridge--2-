@@ -2,10 +2,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from './components/Navbar';
-import SwapWidget from './components/SwapWidget';
-import BankGrid from './components/BankGrid';
-import TransactionLedger from './components/TransactionLedger';
-import PriceChart from './components/PriceChart';
+import PremiumBridgeConsole from './components/PremiumBridgeConsole';
 import AssetsView from './components/AssetsView';
 import CardsView from './components/CardsView';
 import ActivityView from './components/ActivityView';
@@ -21,7 +18,12 @@ import AIAdvisor from './components/AIAdvisor';
 import { Bank, AssetType, Transaction, SavedPayee, RecurringPayment, Notification, User, AssetBalance, PricePoint } from './types';
 import { BANKS, INITIAL_TRANSACTIONS, ASSET_BALANCES, MOCK_CHART_DATA } from './constants';
 import { GoogleGenAI } from "@google/genai";
-import { Bell, CheckCircle2, AlertCircle, X, Loader2, ShieldCheck, Zap, Sparkles, Activity, Database, RefreshCw } from 'lucide-react';
+import { Bell, CheckCircle2, AlertCircle, X, Loader2, ShieldCheck, Zap, Sparkles, Activity, Database, RefreshCw, Download } from 'lucide-react';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
 
 const App: React.FC = () => {
   // Navigation & View State
@@ -68,6 +70,8 @@ const App: React.FC = () => {
 
   const [isLoadingPrices, setIsLoadingPrices] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
+  const [installPromptEvent, setInstallPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const [hasInstalled, setHasInstalled] = useState(false);
 
   // Load User Data only on INITIAL load or ID change
   useEffect(() => {
@@ -111,6 +115,45 @@ const App: React.FC = () => {
     setNotifications(prev => [{ id, message, type }, ...prev]);
     setTimeout(() => setNotifications(prev => prev.filter(n => n.id !== id)), 5000);
   }, []);
+
+  useEffect(() => {
+    const onBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPromptEvent(event as BeforeInstallPromptEvent);
+    };
+
+    const onInstalled = () => {
+      setHasInstalled(true);
+      setInstallPromptEvent(null);
+      notify('App added to device homescreen', 'success');
+    };
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, [notify]);
+
+  const handleAddToHomescreen = async () => {
+    if (!installPromptEvent) {
+      notify('Install prompt unavailable. Use browser menu and choose "Add to Home Screen".', 'info');
+      return;
+    }
+
+    await installPromptEvent.prompt();
+    const choice = await installPromptEvent.userChoice;
+
+    if (choice.outcome === 'accepted') {
+      setHasInstalled(true);
+      notify('Installing app shell...', 'success');
+    } else {
+      notify('Install request dismissed', 'info');
+    }
+    setInstallPromptEvent(null);
+  };
 
   const callGeminiWithRetry = async (prompt: string, jsonMode: boolean = false, maxRetries = 2) => {
     const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
@@ -295,59 +338,37 @@ const App: React.FC = () => {
     switch (activeTab) {
       case 'Swap': return (
         <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#101620]/40 p-4 rounded-2xl border border-white/5">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel p-4 rounded-2xl border border-white/15">
              <div className="flex items-center gap-3">
                 <div className="relative">
-                   <Activity size={18} className="text-[#39FF14]" />
-                   <div className="absolute inset-0 bg-[#39FF14]/20 blur-md rounded-full animate-pulse" />
+               <Activity size={18} className="text-[#8de7ff]" />
+               <div className="absolute inset-0 bg-[#8de7ff]/20 blur-md rounded-full animate-pulse" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-mono text-gray-500 uppercase tracking-widest font-bold">MPC Node Pulse</p>
+              <p className="text-[10px] font-mono text-slate-400 uppercase tracking-widest font-bold">MPC status</p>
                   <p className="text-xs font-bold text-white flex items-center gap-2">
-                    {dbStatus === 'connected' ? 'Active Shards: 1,024/1,024' : 'Syncing Shards...'} 
-                    <span className={`w-1.5 h-1.5 rounded-full ${dbStatus === 'connected' ? 'bg-[#39FF14]' : 'bg-amber-400 animate-pulse'}`} />
+                {dbStatus === 'connected' ? 'All systems operational' : 'Syncing secure ledger...'} 
+                <span className={`w-1.5 h-1.5 rounded-full ${dbStatus === 'connected' ? 'bg-[#8de7ff]' : 'bg-amber-300 animate-pulse'}`} />
                   </p>
                 </div>
              </div>
              <button 
                 onClick={() => setIsAiOpen(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-[#00F0FF]/10 border border-[#00F0FF]/20 rounded-xl text-[#00F0FF] hover:bg-[#00F0FF]/20 transition-all group"
+                className="flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/15 rounded-xl text-[#dce8ff] hover:bg-white/10 transition-all group"
              >
                 <Sparkles size={14} className="group-hover:rotate-12 transition-transform" />
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest">Consult Ci Terminal</span>
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest">Ask CI Assistant</span>
              </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="lg:col-span-7 space-y-8">
-              <div className="space-y-2">
-                <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
-                   Sovereign <span className="text-[#00F0FF]">Settlement.</span>
-                </h1>
-                <p className="text-gray-400 text-lg max-w-xl">
-                  Non-custodial bridging for high-net-worth users. Verified at {lastUpdated.toLocaleTimeString()}.
-                </p>
-              </div>
-              <PriceChart 
-                prices={prices} selectedAsset={selectedAsset} isLoading={isLoadingPrices} 
-                lastUpdated={lastUpdated} onFetchHistory={fetchHistoricalData}
-              />
-              <TransactionLedger transactions={transactions} />
-            </motion.div>
-
-            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="lg:col-span-5 w-full space-y-8">
-              <SwapWidget 
-                selectedBank={selectedBank} prices={prices} isLoadingPrices={isLoadingPrices} 
-                selectedAsset={selectedAsset} onAssetChange={setSelectedAsset}
-                onSuccess={addTransaction} onRefresh={fetchPrices} lastUpdated={lastUpdated} assetBalances={balances}
-                volatility={assetVolatility[selectedAsset]}
-              />
-              <div className="bg-[#101620]/50 border border-white/5 rounded-3xl p-6">
-                 <h3 className="font-semibold mb-4 text-sm uppercase tracking-widest text-gray-500">Fast Settlement Banks</h3>
-                 <BankGrid selectedBank={selectedBank} onSelectBank={setSelectedBank} />
-              </div>
-            </motion.div>
-          </div>
+          <PremiumBridgeConsole
+            selectedAsset={selectedAsset}
+            onAssetChange={setSelectedAsset}
+            prices={prices}
+            balances={balances}
+            onSubmit={addTransaction}
+            lastUpdated={lastUpdated}
+          />
         </div>
       );
       case 'Assets': return <AssetsView prices={prices} balances={balances} user={user} onTransaction={addTransaction} />;
@@ -360,7 +381,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0E17] text-white selection:bg-[#00F0FF]/30">
+    <div className="min-h-screen text-white selection:bg-[#9ab6ff]/35">
       <Navbar 
         activeTab={activeTab} setActiveTab={setActiveTab} isConnected={!!user} onDisconnect={handleLogout}
         onToggleLanding={() => setViewState(viewState === 'dashboard' ? 'landing' : (user ? 'dashboard' : 'auth'))}
@@ -390,17 +411,27 @@ const App: React.FC = () => {
         </AnimatePresence>
       </main>
 
+      {!hasInstalled && (viewState === 'dashboard' || viewState === 'landing') && (
+        <button
+          onClick={handleAddToHomescreen}
+          className="fixed bottom-5 right-4 z-[120] flex items-center gap-2 rounded-xl border border-white/20 bg-[#11182a]/90 px-4 py-3 text-[10px] font-mono uppercase tracking-widest text-[#dce8ff] shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl hover:bg-[#1a2338]"
+        >
+          <Download size={14} />
+          Add to device homescreen
+        </button>
+      )}
+
       <AIAdvisor isOpen={isAiOpen} onClose={() => setIsAiOpen(false)} user={user} balances={balances} prices={prices} onRetryHelper={callGeminiWithRetry} />
       {showWhitepaper && <Whitepaper onClose={() => setShowWhitepaper(false)} />}
 
-      <footer className="border-t border-white/5 bg-[#0D121F]/50 py-10 mt-auto">
+      <footer className="border-t border-white/10 bg-[#0d1422]/45 py-10 mt-auto backdrop-blur-lg">
         <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => setViewState('landing')}>
-            <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#00F0FF] to-[#39FF14]" />
-            <span className="font-bold tracking-tighter text-xl uppercase">CURRENT</span>
+            <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#8de7ff] to-[#9ab6ff]" />
+            <span className="font-bold tracking-tighter text-xl">Current</span>
           </div>
-          <p className="text-gray-500 text-[10px] font-mono uppercase tracking-[0.2em] text-center">Protocol V3.0 • Sovereign Vault • {dbStatus.toUpperCase()}</p>
-          <div className="flex gap-6 text-[10px] font-mono uppercase tracking-widest text-gray-500">
+          <p className="text-slate-400 text-[10px] font-mono uppercase tracking-[0.2em] text-center">Protocol V3.0 • Secure Bridge • {dbStatus.toUpperCase()}</p>
+          <div className="flex gap-6 text-[10px] font-mono uppercase tracking-widest text-slate-400">
             <button onClick={() => setViewState('privacy')} className="hover:text-white">Privacy</button>
             <button onClick={() => setViewState('security')} className="hover:text-white">Security</button>
             <button onClick={() => setShowWhitepaper(true)} className="hover:text-white">Whitepaper</button>

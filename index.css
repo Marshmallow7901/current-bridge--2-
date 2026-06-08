@@ -7,6 +7,39 @@
   }
 }
 
+:root {
+  --bg-primary: #090b12;
+  --bg-secondary: #101521;
+  --bg-tertiary: #141b2a;
+  --surface-glass: rgba(255, 255, 255, 0.06);
+  --surface-border: rgba(255, 255, 255, 0.14);
+  --text-primary: #f5f7fb;
+  --text-secondary: #bac4d7;
+  --accent-blue: #7aa2ff;
+  --accent-cyan: #8de7ff;
+}
+
+body {
+  background:
+    radial-gradient(75rem 40rem at 85% -10%, rgba(122, 162, 255, 0.2), transparent 55%),
+    radial-gradient(60rem 30rem at -10% 40%, rgba(141, 231, 255, 0.12), transparent 50%),
+    var(--bg-primary);
+}
+
+.glass-panel {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--surface-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.ambient-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
 .animate-marquee {
   animation: marquee 30s linear infinite;
 }
