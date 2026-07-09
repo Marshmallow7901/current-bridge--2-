@@ -67,9 +67,10 @@ const FeeSlasher: React.FC<{
   protocolFee: number;
   bankFee: number;
 }> = ({ feeMode, setFeeMode, networkFee, protocolFee, bankFee }) => (
-  <div className="rounded-3xl border border-slate-700/70 bg-[#0F1725] p-5">
+  <motion.div layoutId="fee-slasher" className="glass-panel glass-panel-hover rounded-3xl p-5 relative overflow-hidden">
+    <div className="absolute -right-10 -top-10 w-32 h-32 bg-[var(--accent-neon)]/10 blur-[40px] pointer-events-none" />
     <p className="mb-3 text-xs uppercase tracking-[0.18em] text-slate-400 font-['JetBrains_Mono']">Fee Slasher</p>
-    <div className="grid grid-cols-2 rounded-2xl border border-slate-700/80 bg-[#0B0F19] p-1">
+    <div className="grid grid-cols-2 rounded-2xl bg-black/20 p-1 border border-white/5">
       <button
         type="button"
         onClick={() => setFeeMode('source')}
@@ -87,15 +88,15 @@ const FeeSlasher: React.FC<{
     </div>
 
     <div className="mt-4 space-y-2 text-sm font-['JetBrains_Mono'] text-slate-300">
-      <div className="flex items-center justify-between"><span>Network fee</span><span>R {networkFee.toFixed(2)}</span></div>
-      <div className="flex items-center justify-between"><span>Protocol fee</span><span>R {protocolFee.toFixed(2)}</span></div>
-      <div className="flex items-center justify-between"><span>Bank rail fee</span><span>R {bankFee.toFixed(2)}</span></div>
-      <div className="mt-1 border-t border-slate-700 pt-2 flex items-center justify-between text-[#F8F3E8]">
+      <div className="flex items-center justify-between"><span className="text-slate-400">Network fee</span><span className="tabular-nums">R {networkFee.toFixed(2)}</span></div>
+      <div className="flex items-center justify-between"><span className="text-slate-400">Protocol fee</span><span className="tabular-nums">R {protocolFee.toFixed(2)}</span></div>
+      <div className="flex items-center justify-between"><span className="text-slate-400">Bank rail fee</span><span className="tabular-nums">R {bankFee.toFixed(2)}</span></div>
+      <div className="mt-1 border-t border-white/10 pt-2 flex items-center justify-between text-white font-bold">
         <span>Total</span>
-        <span>R {(networkFee + protocolFee + bankFee).toFixed(2)}</span>
+        <span className="tabular-nums text-cyber-lime">R {(networkFee + protocolFee + bankFee).toFixed(2)}</span>
       </div>
     </div>
-  </div>
+  </motion.div>
 );
 
 const DestinationArchitect: React.FC<{
@@ -103,7 +104,8 @@ const DestinationArchitect: React.FC<{
   setDestination: React.Dispatch<React.SetStateAction<DestinationState>>;
   isValid: boolean;
 }> = ({ destination, setDestination, isValid }) => (
-  <div className="rounded-3xl border border-slate-700/70 bg-[#0F1725] p-5">
+  <motion.div layoutId="destination-architect" className="glass-panel glass-panel-hover rounded-3xl p-5 relative overflow-hidden">
+    <div className="absolute -left-10 -bottom-10 w-32 h-32 bg-[var(--accent-blue)]/10 blur-[40px] pointer-events-none" />
     <div className="mb-3 flex items-center justify-between">
       <p className="text-xs uppercase tracking-[0.18em] text-slate-400 font-['JetBrains_Mono']">Fiat Destination Architect</p>
       <AnimatePresence>
@@ -112,7 +114,7 @@ const DestinationArchitect: React.FC<{
             initial={{ opacity: 0, scale: 0.8, y: 4 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 4 }}
-            className="inline-flex items-center gap-1 rounded-full border border-[#10B981]/40 bg-[#10B981]/15 px-2 py-1 text-[11px] text-[#A7F3D0]"
+            className="inline-flex items-center gap-1 rounded-full border border-cyber-lime/40 bg-cyber-lime/15 px-2 py-1 text-[11px] text-cyber-lime"
           >
             <Check size={12} /> Valid route
           </motion.span>
@@ -127,7 +129,7 @@ const DestinationArchitect: React.FC<{
           type="button"
           onClick={() => setDestination((prev) => ({ ...prev, bank }))}
           className={`rounded-xl border px-3 py-2 text-xs text-left transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] ${
-            destination.bank === bank ? 'border-[#10B981]/60 bg-[#10B981]/12 text-[#D1FAE5]' : 'border-slate-700 bg-[#0B0F19] text-slate-300 hover:border-slate-500'
+            destination.bank === bank ? 'border-cyber-lime bg-cyber-lime/10 text-cyber-lime shadow-[0_0_10px_rgba(204,255,0,0.2)]' : 'border-[var(--surface-border)] bg-[var(--bg-secondary)] text-slate-300 hover:border-slate-500 hover:bg-white/5'
           }`}
         >
           {bank}
@@ -160,11 +162,11 @@ const DestinationArchitect: React.FC<{
           value={destination.accountNumber}
           onChange={(e) => setDestination((prev) => ({ ...prev, accountNumber: e.target.value.replace(/\D/g, '').slice(0, 12) }))}
           placeholder="Account number"
-          className="w-full rounded-xl border border-slate-700 bg-[#0B0F19] px-3 py-2.5 text-sm text-[#F8F3E8] placeholder:text-slate-500 focus:outline-none focus:border-[#10B981] transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] font-['JetBrains_Mono']"
+          className="w-full rounded-xl border border-[var(--surface-border)] bg-[var(--bg-secondary)] px-3 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-slate-500 focus:outline-none focus:border-cyber-lime focus:shadow-[0_0_10px_rgba(204,255,0,0.15)] transition-all duration-300 font-mono"
         />
       </label>
     </div>
-  </div>
+  </motion.div>
 );
 
 const PremiumBridgeConsole: React.FC<PremiumBridgeConsoleProps> = ({
@@ -263,21 +265,29 @@ const PremiumBridgeConsole: React.FC<PremiumBridgeConsoleProps> = ({
 
   return (
     <div className="grid lg:grid-cols-5 gap-6">
-      <section className="lg:col-span-3 space-y-5 rounded-[2rem] border border-slate-700 bg-[#111827] p-5 md:p-6">
-        <div className="relative overflow-hidden rounded-3xl border border-slate-700/70 bg-[#0B0F19] p-5 md:p-6">
-          <div className="absolute left-0 top-0 h-[2px] bg-[#10B981] transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]" style={{ width: `${lockProgress}%` }} />
+      <section className="lg:col-span-3 space-y-6 rounded-[2rem] glass-panel p-5 md:p-8 relative pb-24 md:pb-8">
+        <div className="absolute top-0 right-0 w-full h-full bg-gradient-to-b from-[var(--surface-glass)] to-transparent pointer-events-none rounded-[2rem]" />
+        <motion.div layoutId="swap-container" className="relative overflow-hidden rounded-3xl bg-black/20 border border-white/5 p-5 md:p-6">
+          <div className="mb-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] uppercase tracking-[0.16em] font-['JetBrains_Mono']">
+            <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-slate-300">1. Amount</div>
+            <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-slate-300">2. Destination</div>
+            <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-slate-300">3. Fees</div>
+            <div className="rounded-xl border border-cyber-lime/40 bg-cyber-lime/10 px-3 py-2 text-cyber-lime">4. Confirm</div>
+          </div>
+
+          <div className="absolute left-0 top-0 h-[2px] bg-cyber-lime transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]" style={{ width: `${lockProgress}%` }} />
           <div className="mb-4 flex items-center justify-between">
             <div className="inline-flex items-center gap-2 text-xs text-slate-300 font-['JetBrains_Mono'] uppercase tracking-[0.18em]">
-              <Lock size={12} className="text-[#10B981]" /> Guaranteed rate
+              <Lock size={12} className="text-cyber-lime" /> Guaranteed rate
             </div>
-            <p className="text-xs text-slate-400 font-['JetBrains_Mono']">Rate locked for {Math.ceil(lockRemaining)}s</p>
+            <p className="text-xs text-slate-400 font-['JetBrains_Mono'] tabular-nums">Rate locked for {Math.ceil(lockRemaining)}s</p>
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-700 bg-[#111827] p-4">
+            <motion.div layoutId="crypto-input" className="rounded-2xl border border-white/10 bg-white/5 p-4 hover:border-white/20 transition-colors">
               <div className="mb-2 flex items-center justify-between text-xs text-slate-400 font-['JetBrains_Mono'] uppercase tracking-[0.16em]">
                 <span>From (Crypto)</span>
-                <span>Avail: {selectedBalance.toFixed(4)} {selectedAsset}</span>
+                <span className="tabular-nums">Avail: {selectedBalance.toFixed(4)} {selectedAsset}</span>
               </div>
               <div className="flex items-end justify-between gap-3">
                 <input
@@ -321,19 +331,30 @@ const PremiumBridgeConsole: React.FC<PremiumBridgeConsoleProps> = ({
                   </AnimatePresence>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="rounded-2xl border border-slate-700 bg-[#111827] p-4">
+            <motion.div layoutId="fiat-output" className="rounded-2xl border border-white/10 bg-white/5 p-4 hover:border-white/20 transition-colors">
               <div className="mb-2 text-xs text-slate-400 font-['JetBrains_Mono'] uppercase tracking-[0.16em]">To (Fiat)</div>
-              <div className="text-[#F8F3E8] text-4xl md:text-5xl leading-none font-['Playfair_Display'] transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]">
+              <div className="text-white text-4xl md:text-5xl leading-none font-['Playfair_Display'] transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] tabular-nums">
                 {netFiat.toLocaleString('en-ZA', { style: 'currency', currency: 'ZAR', maximumFractionDigits: 2 })}
               </div>
-              <p className="mt-2 text-xs text-slate-400 font-['JetBrains_Mono']">
+              <p className="mt-2 text-xs text-slate-400 font-['JetBrains_Mono'] tabular-nums">
                 1 {selectedAsset} = R {rate.toLocaleString('en-ZA', { maximumFractionDigits: 2 })}
               </p>
+            </motion.div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 grid grid-cols-2 gap-3 text-xs font-['JetBrains_Mono']">
+              <div>
+                <p className="text-slate-400 uppercase tracking-wider">Gross</p>
+                <p className="text-white tabular-nums">R {grossFiat.toFixed(2)}</p>
+              </div>
+              <div>
+                <p className="text-slate-400 uppercase tracking-wider">Total Fees</p>
+                <p className="text-cyber-lime tabular-nums">R {totalFee.toFixed(2)}</p>
+              </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         <DestinationArchitect destination={destination} setDestination={setDestination} isValid={destinationValid} />
 
@@ -345,40 +366,44 @@ const PremiumBridgeConsole: React.FC<PremiumBridgeConsoleProps> = ({
           bankFee={bankFee}
         />
 
-        <button
-          type="button"
-          onClick={beginTransfer}
-          disabled={!hasBalance || !destinationValid || fromValue <= 0 || isProcessing}
-          className="w-full rounded-2xl bg-[#10B981] px-5 py-3.5 text-sm font-semibold text-[#03140E] transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] hover:translate-y-[-1px] hover:shadow-[0_14px_28px_rgba(16,185,129,0.25)] disabled:opacity-45 disabled:cursor-not-allowed"
-        >
-          {isProcessing ? 'Processing transfer...' : 'Bridge to Bank Account'}
-        </button>
+        <div className="sticky bottom-3 z-20 md:static">
+          <div className="rounded-2xl border border-white/10 bg-[#0B0F19]/85 backdrop-blur-md p-3 md:p-0 md:rounded-none md:border-0 md:bg-transparent md:backdrop-blur-none">
+            <button
+              type="button"
+              onClick={beginTransfer}
+              disabled={!hasBalance || !destinationValid || fromValue <= 0 || isProcessing}
+              className="w-full rounded-2xl bg-cyber-lime px-5 py-4 text-sm font-semibold text-black transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] hover:scale-[1.01] hover:shadow-[0_0_20px_rgba(204,255,0,0.4)] disabled:opacity-45 disabled:cursor-not-allowed"
+            >
+              {isProcessing ? 'Processing transfer...' : 'Bridge to Bank Account'}
+            </button>
 
-        {!hasBalance && (
-          <p className="text-xs text-amber-300 font-['JetBrains_Mono']">
-            Insufficient source balance for this transfer including selected fee mode.
-          </p>
-        )}
+            {!hasBalance && (
+              <p className="text-xs text-amber-300 font-['JetBrains_Mono'] mt-2">
+                Insufficient source balance for this transfer including selected fee mode.
+              </p>
+            )}
+          </div>
+        </div>
       </section>
 
-      <aside className="lg:col-span-2 rounded-[2rem] border border-slate-700 bg-[#0B0F19] p-5 md:p-6">
-        <div className="mb-5 flex items-center justify-between">
-          <h3 className="text-xl font-['Playfair_Display'] text-[#F8F3E8]">Live Transaction Network Context</h3>
+      <aside className="lg:col-span-2 rounded-[2rem] glass-panel p-5 md:p-6 flex flex-col gap-5">
+        <div className="mb-2 flex items-center justify-between">
+          <h3 className="text-xl font-['Playfair_Display'] text-white">Live Transaction Network Context</h3>
           <button className="inline-flex items-center gap-1 text-xs text-slate-400 font-['JetBrains_Mono']">
             <RefreshCw size={12} /> {lastUpdated.toLocaleTimeString()}
           </button>
         </div>
 
-        <div className="rounded-2xl border border-slate-700 bg-[#111827] p-4 mb-4">
+        <motion.div layoutId="flight-radar" className="rounded-2xl border border-white/10 bg-white/5 p-4 flex-grow">
           <p className="text-xs uppercase tracking-[0.16em] text-slate-400 font-['JetBrains_Mono'] mb-2">Flight Radar Stepper</p>
           <div className="space-y-1">
             {[0, 1, 2, 3].map((stage) => (
               <StageLabel key={stage} stage={stage as Stage} activeStage={activeStage} processing={isProcessing} />
             ))}
           </div>
-        </div>
+        </motion.div>
 
-        <div className="rounded-2xl border border-slate-700 bg-[#111827] p-4 space-y-3">
+        <motion.div layoutId="tx-hash" className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-3">
           <div className="flex items-center justify-between text-xs font-['JetBrains_Mono'] text-slate-400">
             <span>Current hash</span>
             <span className="inline-flex items-center gap-1 text-[#10B981]">
@@ -387,17 +412,17 @@ const PremiumBridgeConsole: React.FC<PremiumBridgeConsoleProps> = ({
           </div>
           <p className="text-xs text-slate-200 font-['JetBrains_Mono'] break-all">{transferHash}</p>
 
-          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-700/90">
+          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-white/10">
             <div>
               <p className="text-[11px] text-slate-400 font-['JetBrains_Mono']">Destination rail</p>
-              <p className="text-sm text-[#F8F3E8]">{destination.bank}</p>
+              <p className="text-sm text-white">{destination.bank}</p>
             </div>
             <div>
               <p className="text-[11px] text-slate-400 font-['JetBrains_Mono']">Compliance</p>
-              <p className="text-sm text-[#A7F3D0] inline-flex items-center gap-1"><ShieldCheck size={14} /> Active</p>
+              <p className="text-sm text-cyber-lime inline-flex items-center gap-1"><ShieldCheck size={14} /> Active</p>
             </div>
           </div>
-        </div>
+        </motion.div>
       </aside>
     </div>
   );

@@ -6,14 +6,15 @@ import {
   ChevronRight, CheckCircle2, AlertTriangle, Fingerprint, Eye, EyeOff, ShieldCheck, Landmark, Database, Download, Trash2, RefreshCw, Loader2
 } from 'lucide-react';
 import { User, WhitelistedWallet, WhitelistedBankAccount } from '../types';
+import ExplorerAcademyTracker from './ExplorerAcademyTracker';
 
-interface SettingsViewProps {
+interface ProfileVaultProps {
   user: User | null;
   onUserUpdate: (user: User) => void;
   onResetData: () => void;
 }
 
-const SettingsView: React.FC<SettingsViewProps> = ({ user, onUserUpdate, onResetData }) => {
+const ProfileVault: React.FC<ProfileVaultProps> = ({ user, onUserUpdate, onResetData }) => {
   const [showKey, setShowKey] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -150,6 +151,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({ user, onUserUpdate, onReset
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         <div className="lg:col-span-8 space-y-8">
+          <ExplorerAcademyTracker progress={65} />
+
           <div className="bg-[#111827] border border-slate-700/70 rounded-[40px] p-8 space-y-6">
             <div className="flex items-center justify-between">
               <div>
@@ -388,4 +391,4 @@ const SettingsView: React.FC<SettingsViewProps> = ({ user, onUserUpdate, onReset
   );
 };
 
-export default SettingsView;
+export default ProfileVault;

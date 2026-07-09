@@ -1,4 +1,4 @@
-﻿
+
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -108,17 +108,18 @@ const AssetsView: React.FC<AssetsViewProps> = ({ prices, balances, user, onTrans
   return (
     <div className="space-y-8">
       {/* Balance Summary Card */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-gradient-to-br from-[#101620] to-[#0A0E17] border border-white/10 rounded-[32px] p-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-1/3 h-full bg-[#10B981]/5 blur-[100px]" />
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-panel rounded-[32px] p-6 md:p-10 relative overflow-hidden shadow-2xl">
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-[var(--accent-lime)]/5 blur-[120px] rounded-full pointer-events-none" />
+        <div className="absolute -bottom-20 -left-20 w-64 h-64 bg-[var(--accent-blue)]/10 blur-[100px] rounded-full pointer-events-none" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="space-y-1">
             <div className="flex items-center gap-2 mb-2">
                <ShieldCheck size={14} className="text-[#10B981]" />
                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest font-bold">Verified Sovereign Identity</span>
             </div>
-            <div className="flex items-baseline gap-3 relative">
-              <h1 className="text-5xl font-bold font-mono tracking-tighter">R {totalBalanceZar.toLocaleString()}</h1>
-              <span className="text-[#10B981] bg-[#10B981]/10 px-2 py-0.5 rounded text-sm font-mono">+2.4%</span>
+            <div className="flex items-baseline gap-3 relative mt-2">
+              <h1 className="text-4xl md:text-6xl font-display tracking-tight text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.2)]">R {totalBalanceZar.toLocaleString()}</h1>
+              <span className="text-[var(--accent-lime)] bg-[var(--accent-lime)]/10 px-2 py-1 rounded-md text-xs font-mono border border-[var(--accent-lime)]/20 shadow-[0_0_10px_rgba(204,255,0,0.1)]">+2.4%</span>
               {(withdrawStatus === 'deducting' || isSimulatingArrival) && (
                 <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="absolute -bottom-8 left-0 text-[10px] text-amber-400 font-mono font-bold uppercase flex items-center gap-2">
                   <RefreshCw className="animate-spin" size={12} /> Syncing Sovereign Ledger...
@@ -126,17 +127,18 @@ const AssetsView: React.FC<AssetsViewProps> = ({ prices, balances, user, onTrans
               )}
             </div>
           </div>
-          <div className="flex gap-3">
-            <button onClick={() => { setModal('receive'); setDepositStep('form'); }} className="px-6 py-3 bg-[#10B981] text-[#0A0E17] rounded-2xl font-bold flex items-center gap-2 shadow-lg hover:scale-105 transition-transform">Deposit</button>
-            <button onClick={() => setModal('withdraw')} className="px-6 py-3 bg-white/5 border border-white/10 text-white rounded-2xl font-bold flex items-center gap-2 hover:bg-white/10 transition-colors">Withdraw</button>
+          <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto mt-6 md:mt-0">
+            <button onClick={() => { setModal('receive'); setDepositStep('form'); }} className="w-full sm:w-auto px-8 py-3.5 bg-cyber-lime text-black rounded-2xl font-bold flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(204,255,0,0.3)] hover:scale-105 transition-transform">Deposit</button>
+            <button onClick={() => setModal('withdraw')} className="w-full sm:w-auto px-8 py-3.5 bg-white/5 border border-[var(--surface-border)] text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-white/10 transition-colors backdrop-blur-md">Withdraw</button>
           </div>
         </div>
       </motion.div>
 
       {/* Asset Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
         {assetsWithValues.map((asset, index) => (
-          <motion.div key={asset.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: index * 0.05 }} className="bg-[#101620]/80 backdrop-blur-xl border border-white/5 rounded-2xl p-6 group relative">
+          <motion.div key={asset.id} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: index * 0.05 }} className="glass-panel glass-panel-hover rounded-2xl p-5 group relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-[50px] rounded-full group-hover:bg-[var(--accent-cyan)]/10 transition-colors duration-500 pointer-events-none" />
             {(withdrawStatus === 'deducting' || (isSimulatingArrival && depositAsset === asset.symbol)) && (
               <div className="absolute inset-0 z-20 bg-[#0A0E17]/60 backdrop-blur-sm rounded-2xl flex items-center justify-center">
                  <Loader2 className="animate-spin text-amber-400" size={24} />
@@ -151,9 +153,9 @@ const AssetsView: React.FC<AssetsViewProps> = ({ prices, balances, user, onTrans
             </div>
             <h3 className="font-semibold text-lg">{asset.name}</h3>
             <p className="text-xs text-slate-500 font-mono mb-6">{asset.balance.toLocaleString()} {asset.symbol}</p>
-            <div className="flex items-end justify-between font-mono">
-              <span className="text-xl font-bold">R {asset.valueZar.toLocaleString()}</span>
-              <span className={`text-xs ${asset.change24h >= 0 ? 'text-[#10B981]' : 'text-red-400'}`}>{asset.change24h}%</span>
+            <div className="flex items-end justify-between font-mono mt-2">
+              <span className="text-xl md:text-2xl font-bold text-white tracking-tight">R {asset.valueZar.toLocaleString()}</span>
+              <span className={`text-xs px-2 py-1 rounded-md border ${asset.change24h >= 0 ? 'text-[var(--accent-lime)] border-[var(--accent-lime)]/20 bg-[var(--accent-lime)]/5' : 'text-red-400 border-red-400/20 bg-red-400/5'}`}>{asset.change24h}%</span>
             </div>
           </motion.div>
         ))}
