@@ -19,7 +19,7 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin, onBack, isLoading }) => {
     e.preventDefault();
     if (email && password) {
       setAuthStep('signing');
-      // Simulated MPC delay
+      // Demo-only delay; this flow does not authenticate against a backend.
       setTimeout(() => {
         onLogin(email, mode === 'register');
       }, 3000);
@@ -52,14 +52,17 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin, onBack, isLoading }) => {
                 <Fingerprint className="text-[#0A0E17]" size={32} />
               </div>
               <h2 className="text-3xl font-bold tracking-tight">
-                {mode === 'login' ? 'Terminal Auth' : 'Identity Registry'}
+                {mode === 'login' ? 'Demo sign in' : 'Create demo profile'}
               </h2>
-              <p className="text-gray-500 text-xs font-mono uppercase tracking-widest">MPC Sovereign Access</p>
+              <p className="text-gray-500 text-xs font-mono uppercase tracking-widest">LOCAL DEMO ACCESS</p>
             </div>
 
+            <div className="mb-6 rounded-2xl border border-amber-300/20 bg-amber-300/[0.06] px-4 py-3 text-xs leading-5 text-amber-100/90">
+              This is a front-end prototype. Sign-in creates a local demo profile; the password is not verified by a server. Do not enter a real password or sensitive information.
+            </div>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
-                <label className="text-[10px] font-mono text-gray-500 uppercase tracking-widest font-bold ml-1">Ledger Identifier</label>
+                <label className="text-[10px] font-mono text-gray-500 uppercase tracking-widest font-bold ml-1">Email address</label>
                 <div className="relative group">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 group-focus-within:text-[#00F0FF] transition-colors" size={18} />
                   <input 
@@ -71,7 +74,7 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin, onBack, isLoading }) => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-mono text-gray-500 uppercase tracking-widest font-bold ml-1">Terminal Passkey</label>
+                <label className="text-[10px] font-mono text-gray-500 uppercase tracking-widest font-bold ml-1">Demo password field</label>
                 <div className="relative group">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 group-focus-within:text-[#00F0FF] transition-colors" size={18} />
                   <input 
@@ -86,24 +89,24 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin, onBack, isLoading }) => {
                 type="submit" disabled={isLoading}
                 className="w-full py-5 bg-[#00F0FF] text-[#0A0E17] font-bold rounded-2xl shadow-[0_0_30px_rgba(0,240,255,0.2)] hover:shadow-[0_0_50px_rgba(0,240,255,0.4)] transition-all flex items-center justify-center gap-2 group disabled:opacity-50"
               >
-                {mode === 'login' ? 'Authorize via Nodes' : 'Register Identity'}
+                {mode === 'login' ? 'Continue to demo' : 'Create demo profile'}
                 <ArrowRight className="group-hover:translate-x-1 transition-transform" size={20} />
               </button>
             </form>
 
             <div className="mt-8 text-center space-y-4">
               <p className="text-gray-500 text-xs">
-                {mode === 'login' ? "Registry entry missing?" : "Known identity?"} 
+                {mode === 'login' ? "New to the preview?" : "Known identity?"} 
                 <button 
                   onClick={() => setMode(mode === 'login' ? 'register' : 'login')}
                   className="ml-2 text-[#00F0FF] font-bold hover:underline"
                 >
-                  {mode === 'login' ? 'Register Fragment' : 'Authorize Now'}
+                  {mode === 'login' ? 'Create a demo profile' : 'Back to sign in'}
                 </button>
               </p>
               <div className="flex items-center justify-center gap-2 text-[10px] text-gray-600 font-mono uppercase tracking-widest">
                 <ShieldCheck size={12} className="text-[#39FF14]" />
-                AES-256 Ledger Encryption
+                Prototype only · No secure authentication
               </div>
             </div>
           </motion.div>
@@ -131,15 +134,15 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin, onBack, isLoading }) => {
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-2xl font-bold">Assembling Shards</h3>
-              <p className="text-sm text-gray-500 font-mono uppercase tracking-widest">Requesting 2-of-3 Node Signature...</p>
+              <h3 className="text-2xl font-bold">Preparing your demo workspace</h3>
+              <p className="text-sm text-gray-500 font-mono uppercase tracking-widest">Creating a local preview session...</p>
             </div>
 
             <div className="space-y-3">
                {[
-                 { label: 'Global Node A (London)', active: true },
-                 { label: 'Global Node B (Cape Town)', active: true },
-                 { label: 'Local Shard (User Device)', active: false },
+                 { label: 'Local browser session', active: true },
+                 { label: 'Demo profile registry', active: true },
+                 { label: 'Sample dashboard data', active: false },
                ].map((node, i) => (
                  <motion.div 
                    key={i}

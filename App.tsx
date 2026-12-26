@@ -182,7 +182,7 @@ const App: React.FC = () => {
       setUser(targetUser);
       setIsAuthenticating(false);
       setViewState('dashboard');
-      notify('Identity verified through MPC session checks.', 'success');
+      notify('Demo profile opened locally. No identity verification was performed.', 'success');
     }, 1800);
   };
 
@@ -218,7 +218,7 @@ const App: React.FC = () => {
         updateBalance('CURR', 0.001);
       }
 
-      notify(`${tx.type} settled successfully.`, 'success');
+      notify(`${tx.type} added to the local demo ledger.`, 'success');
     },
     [notify, updateBalance]
   );
@@ -390,9 +390,9 @@ const App: React.FC = () => {
                   <div className="absolute inset-0 bg-[#39FF14]/20 blur-md rounded-full animate-pulse" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-mono text-gray-500 uppercase tracking-widest font-bold">Settlement Layer Status</p>
+                  <p className="text-[10px] font-mono text-gray-500 uppercase tracking-widest font-bold">DEMO WORKSPACE STATUS</p>
                   <p className="text-xs font-bold text-white flex items-center gap-2">
-                    {dbStatus === 'connected' ? 'Bridge rails healthy' : 'Syncing settlement registry...'}
+                    {dbStatus === 'connected' ? 'Local demo data ready' : 'Saving local demo data...'}
                     <span className={`w-1.5 h-1.5 rounded-full ${dbStatus === 'connected' ? 'bg-[#39FF14]' : 'bg-amber-400 animate-pulse'}`} />
                   </p>
                 </div>
@@ -543,7 +543,7 @@ const App: React.FC = () => {
             <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-[#00F0FF] to-[#39FF14]" />
             <span className="font-bold tracking-tighter text-xl uppercase">Current</span>
           </div>
-          <p className="text-gray-500 text-[10px] font-mono uppercase tracking-[0.2em] text-center">Crypto to ZAR Bridge • Non-custodial • {dbStatus.toUpperCase()}</p>
+          <p className="text-gray-500 text-[10px] font-mono uppercase tracking-[0.2em] text-center">Product preview • Local demo data • {dbStatus.toUpperCase()}</p>
           <div className="flex gap-6 text-[10px] font-mono uppercase tracking-widest text-gray-500">
             <button onClick={() => setViewState('privacy')} className="hover:text-white">Privacy</button>
             <button onClick={() => setViewState('security')} className="hover:text-white">Security</button>

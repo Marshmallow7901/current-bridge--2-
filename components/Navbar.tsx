@@ -34,7 +34,6 @@ const Navbar: React.FC<NavbarProps> = ({
   onNavigate, isLandingMode, dbStatus = 'connected' 
 }) => {
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [isPro, setIsPro] = useState(false);
   const tabs = ['Swap', 'Assets', 'Cards', 'Payments', 'Activity', 'Settings'];
   const mobileTabs: { label: string; icon: React.ReactNode }[] = [
     { label: 'Swap', icon: <Repeat size={15} /> },
@@ -75,7 +74,7 @@ const Navbar: React.FC<NavbarProps> = ({
           {!isLandingMode && isConnected && (
             <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
               {dbStatus === 'syncing' ? <RefreshCw size={12} className="text-amber-300 animate-spin" /> : <Database size={12} className="text-[var(--accent-cyan)]" />}
-              <span className="text-[10px] font-mono text-slate-300">{dbStatus === 'syncing' ? 'Syncing' : 'Ledger healthy'}</span>
+              <span className="text-[10px] font-mono text-slate-300">{dbStatus === 'syncing' ? 'Saving locally' : 'Local demo'}</span>
             </div>
           )}
 
@@ -113,10 +112,7 @@ const Navbar: React.FC<NavbarProps> = ({
 
           <div className="flex items-center gap-2">
             {isConnected && (
-              <div className="hidden sm:flex items-center bg-black/40 border border-white/10 rounded-full p-1 cursor-pointer" onClick={() => setIsPro(!isPro)}>
-                <div className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest transition-colors ${!isPro ? 'bg-white text-black' : 'text-slate-400'}`}>STD</div>
-                <div className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest transition-colors ${isPro ? 'bg-cyber-lime text-black shadow-[0_0_10px_rgba(204,255,0,0.3)]' : 'text-slate-400'}`}>PRO</div>
-              </div>
+              <span className="hidden sm:inline-flex rounded-full border border-amber-200/20 bg-amber-200/[0.06] px-3 py-2 text-[10px] font-semibold uppercase tracking-[.16em] text-amber-100">Preview account</span>
             )}
 
             <button
@@ -147,8 +143,8 @@ const Navbar: React.FC<NavbarProps> = ({
                       className="absolute right-0 mt-2 w-56 rounded-2xl glass-panel border border-white/15 shadow-xl p-2"
                     >
                       <div className="px-3 py-2.5 border-b border-white/10 mb-1.5">
-                        <p className="text-[10px] text-slate-400">Verified session</p>
-                        <p className="text-xs text-white flex items-center gap-1.5"><ShieldCheck size={13} className="text-[#8de7ff]" /> Protected</p>
+                        <p className="text-[10px] text-slate-400">Prototype session</p>
+                        <p className="text-xs text-white flex items-center gap-1.5"><Database size={13} className="text-[#8de7ff]" /> Stored in this browser</p>
                       </div>
                       <button onClick={() => { setActiveTab('Assets'); onNavigate('dashboard'); setShowUserMenu(false); }} className="w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-white/10 rounded-lg flex items-center gap-2">
                         <Wallet size={15} /> Assets
