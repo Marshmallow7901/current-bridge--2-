@@ -1,11 +1,15 @@
 {
-  "name": "Current Bridge",
+  "id": "/",
+  "name": "Current",
   "short_name": "Current",
-  "description": "Crypto-to-fiat bridge dashboard",
+  "description": "Current fintech product preview and digital asset dashboard.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0A0E17",
-  "theme_color": "#0A0E17",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#07111e",
+  "theme_color": "#07111e",
+  "categories": ["finance", "productivity"],
   "icons": [
     {
       "src": "/icon-192.png",

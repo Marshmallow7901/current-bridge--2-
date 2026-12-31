@@ -371,7 +371,7 @@ const ActivityStream: React.FC<ActivityStreamProps> = ({ transactions }) => {
 
           )}
 
-          {Object.entries(groupedTransactions).map(([group, items]) => (
+          {Object.entries<Transaction[]>(groupedTransactions).map(([group, items]) => (
 
             <section key={group} className="space-y-3">
 

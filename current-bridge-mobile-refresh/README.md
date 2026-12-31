@@ -80,7 +80,8 @@ Current is a premium front-end prototype exploring a digital-asset-to-ZAR produc
 
 - Frontend: React + TypeScript
 - Build tooling: Vite
-- Styling: Tailwind CSS (CDN) + custom CSS utilities
+- Styling: Tailwind CSS (compiled with PostCSS) + custom CSS utilities
+- Mobile: installable PWA with an Add to Home Screen option
 - Animation: Framer Motion
 - Charts: Recharts
 - Icons: Lucide React

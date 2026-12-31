@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 .cb-activity .bg-slate-100,.cb-payments .bg-slate-100{background:#122235!important}
 .cb-activity .border-slate-100,.cb-payments .border-slate-100,.cb-activity .border-slate-200,.cb-payments .border-slate-200{border-color:rgba(166,190,215,.14)!important}
 .cb-activity .text-slate-900,.cb-payments .text-slate-900,.cb-activity .text-slate-800,.cb-payments .text-slate-800,.cb-activity .text-slate-700,.cb-payments .text-slate-700{color:#f4f8fc!important}
