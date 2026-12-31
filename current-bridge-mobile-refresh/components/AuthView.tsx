@@ -1,10 +1,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Lock, ArrowRight, Loader2, ArrowLeft, ShieldCheck, Fingerprint, Cpu, Server, Activity } from 'lucide-react';
+import { Mail, Lock, ArrowRight, ArrowLeft, ShieldCheck, Fingerprint, Cpu, Server, Activity, Building2, UserRound } from 'lucide-react';
 
 interface AuthViewProps {
-  onLogin: (email: string, isNew?: boolean) => void;
+  onLogin: (email: string, accountType: 'personal' | 'business', businessName?: string) => void;
   onBack: () => void;
   isLoading: boolean;
 }
@@ -14,15 +14,17 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin, onBack, isLoading }) => {
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [authStep, setAuthStep] = useState<'input' | 'signing'>('input');
+  const [accountType, setAccountType] = useState<'personal' | 'business'>('personal');
+  const [businessName, setBusinessName] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email && password) {
+    if (email && password && (accountType === 'personal' || businessName.trim())) {
       setAuthStep('signing');
       // Demo-only delay; this flow does not authenticate against a backend.
       setTimeout(() => {
-        onLogin(email, mode === 'register');
-      }, 3000);
+        onLogin(email, accountType, businessName.trim() || undefined);
+      }, 650);
     }
   };
 
@@ -60,6 +62,20 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin, onBack, isLoading }) => {
             <div className="mb-6 rounded-2xl border border-amber-300/20 bg-amber-300/[0.06] px-4 py-3 text-xs leading-5 text-amber-100/90">
               This is a front-end prototype. Sign-in creates a local demo profile; the password is not verified by a server. Do not enter a real password or sensitive information.
             </div>
+            <div className="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-[#0B1421] p-1.5">
+              <button type="button" onClick={() => setAccountType('personal')} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition ${accountType === 'personal' ? 'bg-emerald-400 text-[#06111D]' : 'text-slate-400 hover:text-white'}`}>
+                <UserRound size={16} /> Personal
+              </button>
+              <button type="button" onClick={() => setAccountType('business')} className={`flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition ${accountType === 'business' ? 'bg-emerald-400 text-[#06111D]' : 'text-slate-400 hover:text-white'}`}>
+                <Building2 size={16} /> Business
+              </button>
+            </div>
+            {accountType === 'business' && (
+              <div className="mb-5 space-y-2">
+                <label className="text-xs font-semibold text-slate-300">Business or organisation name</label>
+                <input value={businessName} onChange={event => setBusinessName(event.target.value)} required placeholder="e.g. Acme (Pty) Ltd" className="w-full rounded-xl border border-white/10 bg-[#0B1421] px-4 py-3 text-white placeholder:text-slate-600" />
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
                 <label className="text-[10px] font-mono text-gray-500 uppercase tracking-widest font-bold ml-1">Email address</label>

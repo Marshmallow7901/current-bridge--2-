@@ -1,239 +1,582 @@
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { CreditCard, ShieldCheck, Eye, EyeOff, Lock, Unlock, Zap, Plus, Smartphone, Globe, Landmark, AlertTriangle, Settings2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  AlertCircle,
+  Check,
+  ChevronRight,
+  CreditCard,
+  Eye,
+  EyeOff,
+  Globe2,
+  Lock,
+  LockKeyhole,
+  Plus,
+  ShieldCheck,
+  Smartphone,
+  Snowflake,
+  Unlock,
+  Wallet,
+  ArrowUpRight,
+} from 'lucide-react';
 import { VIRTUAL_CARDS } from '../constants';
 
-const CardsView: React.FC = () => {
-  const [showSensitive, setShowSensitive] = useState(false);
-  const [activeCardIndex, setActiveCardIndex] = useState(0);
-  const [cards, setCards] = useState(VIRTUAL_CARDS.map(c => ({
-    ...c,
-    limit: 10000,
-    spent: Math.floor(Math.random() * 8000)
-  })));
+const formatZar = (amount: number) =>
+  new Intl.NumberFormat('en-ZA', {
+    style: 'currency',
+    currency: 'ZAR',
+    maximumFractionDigits: 2,
+  }).format(amount);
 
-  const activeCard = cards[activeCardIndex];
+type SecurityKey = 'online' | 'contactless' | 'international';
+
+const CardsView: React.FC = () => {
+  const [activeCardIndex, setActiveCardIndex] = useState(0);
+  const [cards, setCards] = useState(() =>
+    VIRTUAL_CARDS.map((card) => ({ ...card }))
+  );
+  const [showCardNumber, setShowCardNumber] = useState(false);
+  const [securitySettings, setSecuritySettings] = useState({
+    online: true,
+    contactless: true,
+    international: false,
+  });
+  const [notice, setNotice] = useState('');
+
+  const activeCard = cards[activeCardIndex] ?? cards[0];
+
+  const totalAvailable = useMemo(
+    () => cards.reduce((sum, card) => sum + card.balanceZar, 0),
+    [cards]
+  );
+
+  const activeCards = cards.filter(
+    (card) => card.status === 'Active'
+  ).length;
+
+  const notify = (message: string) => {
+    setNotice(message);
+  };
 
   const toggleFreeze = () => {
-    setCards(prev => prev.map((c, i) => 
-      i === activeCardIndex 
-        ? { ...c, status: c.status === 'Active' ? 'Frozen' : 'Active' }
-        : c
-    ));
+    if (!activeCard) return;
+
+    const wasActive = activeCard.status === 'Active';
+
+    setCards((current) =>
+      current.map((card, index) =>
+        index === activeCardIndex
+          ? {
+              ...card,
+              status: wasActive ? ('Frozen' as const) : ('Active' as const),
+            }
+          : card
+      )
+    );
+
+    notify(
+      wasActive
+        ? 'Card frozen in this preview.'
+        : 'Card unfrozen in this preview.'
+    );
   };
 
-  const adjustLimit = (amount: number) => {
-    setCards(prev => prev.map((c, i) => 
-      i === activeCardIndex 
-        ? { ...c, limit: Math.max(c.spent, c.limit + amount) }
-        : c
-    ));
+  const toggleSetting = (key: SecurityKey) => {
+    setSecuritySettings((current) => ({
+      ...current,
+      [key]: !current[key],
+    }));
+
+    notify('Security preference updated in this preview.');
   };
 
-  const spentPercentage = (activeCard.spent / activeCard.limit) * 100;
+  const cardBackground = (color: string) => {
+    switch (color) {
+      case 'green':
+        return 'from-emerald-950 via-emerald-900 to-slate-950';
+      case 'midnight':
+        return 'from-slate-700 via-slate-900 to-slate-950';
+      default:
+        return 'from-cyan-950 via-slate-900 to-slate-950';
+    }
+  };
 
-  return (
-    <div className="space-y-10 max-w-6xl mx-auto">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-1">
-          <h2 className="text-4xl tracking-tight font-['Playfair_Display'] text-[#F8F3E8]">Current Cards</h2>
-          <p className="text-slate-400">Premium virtual cards built for controlled global spending.</p>
+  if (!activeCard) {
+    return (
+      <div className="mx-auto max-w-6xl rounded-3xl border border-white/10 bg-slate-900/70 p-10 text-center">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-cyan-400/10 text-cyan-300">
+          <CreditCard size={30} />
         </div>
-        <button className="flex items-center gap-2 px-6 py-3 bg-[#10B981] text-[#04170f] rounded-2xl text-sm font-semibold hover:bg-[#0ea371] transition-all duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] shadow-[0_10px_26px_rgba(16,185,129,0.2)]">
-          <Plus size={18} /> New Virtual Card
+        <h2 className="mt-5 text-xl font-bold text-white">
+          No cards available
+        </h2>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-400">
+          Your cards will appear here once card issuing has been connected
+          to your account.
+        </p>
+        <button
+          type="button"
+          onClick={() =>
+            notify('Card issuing is not connected in this preview.')
+          }
+          className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-cyan-300 px-5 text-sm font-bold text-slate-950 transition hover:bg-cyan-200"
+        >
+          <Plus size={17} />
+          Request a card
         </button>
       </div>
+    );
+  }
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* Left: Card Display */}
-        <div className="lg:col-span-8 space-y-8">
-          <div className="flex gap-8 overflow-x-auto pb-8 snap-x no-scrollbar">
-            {cards.map((card, index) => (
-              <motion.div
-                key={card.id}
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ 
-                  opacity: 1, 
-                  x: 0,
-                  scale: activeCardIndex === index ? 1 : 0.95,
-                }}
-                transition={{ type: "spring", stiffness: 300, damping: 25 }}
-                onClick={() => setActiveCardIndex(index)}
-                className={`snap-center flex-shrink-0 w-[400px] h-[250px] rounded-[32px] p-8 relative overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] cursor-pointer group border-2 transition-all ${
-                  activeCardIndex === index ? 'border-[#00F0FF]/50 ring-4 ring-[#00F0FF]/10' : 'border-transparent'
-                } ${
-                  card.color === 'cyan' ? 'bg-gradient-to-br from-[#1f2b3f] to-[#111827]' :
-                  card.color === 'green' ? 'bg-gradient-to-br from-[#1c2d2a] to-[#0f201e]' :
-                  'bg-gradient-to-br from-[#1A1F26] to-[#0f1725]'
+  const securityOptions = [
+    {
+      key: 'online' as const,
+      label: 'Online payments',
+      description: 'Payments on websites and apps',
+      Icon: Globe2,
+    },
+    {
+      key: 'contactless' as const,
+      label: 'Contactless payments',
+      description: 'Tap to pay in-store',
+      Icon: Smartphone,
+    },
+    {
+      key: 'international' as const,
+      label: 'International payments',
+      description: 'Payments outside South Africa',
+      Icon: Globe2,
+    },
+  ];
+
+  return (
+    <div className="mx-auto w-full max-w-7xl space-y-7 pb-8">
+
+      {/* PAGE HEADER */}
+      <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div>
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300">
+            <CreditCard size={15} />
+            Card management
+          </div>
+
+          <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Your cards
+          </h1>
+
+          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-400">
+            Manage your cards, monitor available funds and control how
+            your cards can be used.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            notify('Card issuing is not connected in this product preview.')
+          }
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-950/20 transition hover:bg-cyan-200"
+        >
+          <Plus size={17} />
+          Request a card
+        </button>
+      </header>
+
+      {/* ACCOUNT SUMMARY */}
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm text-slate-400">
+              <CreditCard size={17} className="text-cyan-300" />
+              Total cards
+            </div>
+            <ArrowUpRight size={16} className="text-slate-600" />
+          </div>
+          <p className="mt-4 text-3xl font-bold tracking-tight text-white">
+            {cards.length}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {activeCards} currently active
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm text-slate-400">
+              <Wallet size={17} className="text-cyan-300" />
+              Available balance
+            </div>
+            <ArrowUpRight size={16} className="text-slate-600" />
+          </div>
+          <p className="mt-4 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            {formatZar(totalAvailable)}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Combined card balances
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-white/[0.08] bg-slate-900/60 p-5 sm:col-span-2 xl:col-span-1">
+          <div className="flex items-center gap-2 text-sm text-slate-400">
+            <ShieldCheck size={17} className="text-emerald-300" />
+            Security status
+          </div>
+          <div className="mt-4 flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <p className="text-xl font-bold text-white">Protection enabled</p>
+          </div>
+          <p className="mt-1 text-xs text-slate-500">
+            Preview security controls available
+          </p>
+        </div>
+      </section>
+
+      {/* MAIN CONTENT */}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(320px,.8fr)]">
+
+        {/* CARD LIST AND DETAILS */}
+        <section className="min-w-0 space-y-5">
+
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold text-white">
+                Your cards
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Select a card to view its settings.
+              </p>
+            </div>
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-400">
+              {cards.length} cards
+            </span>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {cards.map((card, index) => {
+              const selected = index === activeCardIndex;
+
+              return (
+                <motion.button
+                  key={card.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveCardIndex(index);
+                    setShowCardNumber(false);
+                  }}
+                  whileHover={{ y: -3 }}
+                  whileTap={{ scale: 0.99 }}
+                  aria-pressed={selected}
+                  className={`relative min-h-[220px] overflow-hidden rounded-3xl border bg-gradient-to-br p-5 text-left shadow-xl transition ${
+                    cardBackground(card.color)
+                  } ${
+                    selected
+                      ? 'border-cyan-300/60 ring-2 ring-cyan-300/15'
+                      : 'border-white/10 opacity-80 hover:opacity-100'
+                  }`}
+                >
+                  <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-cyan-300/[0.08] blur-3xl" />
+                  <div className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-blue-400/[0.08] blur-3xl" />
+
+                  <div className="relative flex h-full flex-col justify-between gap-8">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white">
+                          <CreditCard size={17} />
+                        </span>
+                        <div>
+                          <p className="text-sm font-bold tracking-[0.15em] text-white">
+                            CURRENT
+                          </p>
+                          <p className="text-[9px] uppercase tracking-[0.2em] text-white/45">
+                            Banking
+                          </p>
+                        </div>
+                      </div>
+
+                      <span className="rounded-full border border-white/15 bg-black/15 px-3 py-1 text-[10px] font-semibold text-white/80">
+                        {card.type}
+                      </span>
+                    </div>
+
+                    <div>
+                      <p className="font-mono text-lg tracking-[0.16em] text-white">
+                        •••• •••• •••• {card.last4}
+                      </p>
+
+                      <div className="mt-4 flex items-end justify-between">
+                        <div>
+                          <p className="text-[9px] uppercase tracking-wider text-white/45">
+                            Expiry date
+                          </p>
+                          <p className="mt-1 text-xs font-semibold text-white/85">
+                            {card.expiry}
+                          </p>
+                        </div>
+
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                            card.status === 'Active'
+                              ? 'bg-emerald-300/15 text-emerald-100'
+                              : 'bg-amber-300/15 text-amber-100'
+                          }`}
+                        >
+                          {card.status}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-end justify-between border-t border-white/10 pt-3">
+                      <div>
+                        <p className="text-[10px] text-white/50">
+                          Available balance
+                        </p>
+                        <p className="mt-1 text-lg font-bold text-white">
+                          {formatZar(card.balanceZar)}
+                        </p>
+                      </div>
+
+                      <span className="text-xs font-semibold text-white/50">
+                        {selected ? 'Selected' : 'Manage'}{' '}
+                        <ChevronRight
+                          size={13}
+                          className="ml-1 inline"
+                        />
+                      </span>
+                    </div>
+                  </div>
+
+                  {selected && (
+                    <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-cyan-300 text-slate-950">
+                      <Check size={12} />
+                    </span>
+                  )}
+                </motion.button>
+              );
+            })}
+          </div>
+
+          {/* SELECTED CARD */}
+          <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
+                  Selected card
+                </p>
+                <h3 className="mt-2 text-lg font-bold text-white">
+                  {activeCard.type} card
+                </h3>
+                <p className="mt-1 text-sm text-slate-400">
+                  Ending in {activeCard.last4}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowCardNumber((value) => !value)}
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/10 px-4 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.05]"
+              >
+                {showCardNumber ? (
+                  <>
+                    <EyeOff size={15} />
+                    Hide details
+                  </>
+                ) : (
+                  <>
+                    <Eye size={15} />
+                    View details
+                  </>
+                )}
+              </button>
+            </div>
+
+            <AnimatePresence>
+              {showCardNumber && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-5 rounded-2xl border border-amber-300/15 bg-amber-300/[0.05] p-4">
+                    <div className="flex items-start gap-3">
+                      <AlertCircle
+                        size={17}
+                        className="mt-0.5 shrink-0 text-amber-300"
+                      />
+                      <div>
+                        <p className="text-sm font-semibold text-amber-100">
+                          Card details unavailable
+                        </p>
+                        <p className="mt-1 text-xs leading-5 text-slate-400">
+                          Full card numbers and security codes are not
+                          available in this preview. Sensitive card
+                          credentials should only be retrieved through
+                          a secure card-provider integration.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="mt-5 flex flex-col justify-between gap-4 border-t border-white/[0.07] pt-5 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <LockKeyhole size={15} />
+                Card controls are preview-only
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleFreeze}
+                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-5 text-sm font-semibold transition ${
+                  activeCard.status === 'Active'
+                    ? 'border-amber-300/20 bg-amber-300/[0.07] text-amber-100 hover:bg-amber-300/[0.12]'
+                    : 'border-emerald-300/20 bg-emerald-300/[0.07] text-emerald-100 hover:bg-emerald-300/[0.12]'
                 }`}
               >
-                {/* Frozen Overlay */}
-                <AnimatePresence>
-                  {card.status === 'Frozen' && (
-                    <motion.div 
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="absolute inset-0 z-20 bg-[#0A0E17]/60 backdrop-blur-[2px] flex items-center justify-center flex-col gap-2"
-                    >
-                      <Lock size={48} className="text-white drop-shadow-lg" />
-                      <span className="text-white font-bold tracking-widest text-sm uppercase">Card Frozen</span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                {/* Visual Glass Accents */}
-                <div className="absolute top-0 right-0 w-48 h-48 bg-[#10B981]/10 blur-[80px] rounded-full -translate-y-1/2 translate-x-1/2" />
-                
-                <div className="flex flex-col justify-between h-full w-full relative z-10">
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-2">
-                      <div className="w-10 h-10 rounded-xl bg-black/20 backdrop-blur-md border border-white/10 flex items-center justify-center">
-                         <Zap size={24} className={card.color === 'midnight' ? 'text-[#10B981]' : 'text-white'} />
-                      </div>
-                      <span className="font-bold tracking-tighter text-2xl text-white">CURRENT</span>
-                    </div>
-                    <div className="flex flex-col items-end">
-                      <span className="text-[10px] font-mono opacity-60 uppercase tracking-widest leading-none mb-1">{card.type}</span>
-                      <span className="text-[9px] font-bold text-white/40 uppercase tracking-tighter">PLATINUM ACCESS</span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex gap-4 text-3xl font-mono font-bold tracking-widest items-center text-white drop-shadow-lg">
-                      {showSensitive ? '4421 8842 9012' : '•••• •••• ••••'} 
-                      <span className="text-2xl">{card.last4}</span>
-                    </div>
-                    <div className="flex gap-8 text-[11px] font-mono uppercase opacity-70 tracking-widest text-white">
-                      <div>EXP: {card.expiry}</div>
-                      <div>CVV: {showSensitive ? '221' : '•••'}</div>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between items-end">
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-mono opacity-50 uppercase tracking-widest">Spending Power</span>
-                      <span className="text-2xl font-bold font-mono text-[#F8F3E8]">R {(card.limit - card.spent).toLocaleString()}</span>
-                    </div>
-                    <div className="flex flex-col items-end gap-2">
-                       <div className={`flex items-center gap-1.5 px-3 py-1 bg-black/40 backdrop-blur-md rounded-full border border-white/10`}>
-                        <div className={`w-2 h-2 rounded-full ${card.status === 'Active' ? 'bg-[#10B981]' : 'bg-red-500'} shadow-[0_0_8px_currentColor]`} />
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-white">{card.status}</span>
-                      </div>
-                      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png" className="h-8 object-contain opacity-80" alt="Mastercard" />
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-6">
-            <button 
-              onClick={() => setShowSensitive(!showSensitive)}
-              className="flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-[#10B981] transition-colors bg-[#111827] px-6 py-3 rounded-2xl border border-slate-700/70"
-            >
-              {showSensitive ? <EyeOff size={18} /> : <Eye size={18} />}
-              {showSensitive ? 'Hide Details' : 'View Card Details'}
-            </button>
-            <div className="h-4 w-[1px] bg-white/10 hidden sm:block" />
-            <button 
-              onClick={toggleFreeze}
-              className={`flex items-center gap-2 text-sm font-bold px-6 py-3 rounded-2xl border transition-all ${
-                activeCard.status === 'Active' 
-                  ? 'bg-red-500/10 text-red-400 border-red-500/20 hover:bg-red-500/20' 
-                    : 'bg-[#10B981]/10 text-[#10B981] border-[#10B981]/20 hover:bg-[#10B981]/20'
-              }`}
-            >
-              {activeCard.status === 'Active' ? <Lock size={18} /> : <Unlock size={18} />}
-              {activeCard.status === 'Active' ? 'Freeze Card' : 'Unfreeze Card'}
-            </button>
-            <div className="h-4 w-[1px] bg-white/10 hidden sm:block" />
-            <button className="flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-white transition-colors bg-[#111827] px-6 py-3 rounded-2xl border border-slate-700/70">
-              <Settings2 size={18} /> PIN Settings
-            </button>
-          </div>
-        </div>
-
-        {/* Right: Security & Limits */}
-        <div className="lg:col-span-4 space-y-6">
-          <div className="bg-[#111827] border border-slate-700/70 rounded-3xl p-8 space-y-6 relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#10B981] to-transparent" />
-            <h3 className="font-bold text-lg flex items-center gap-2">
-              <ShieldCheck size={20} className="text-[#10B981]" />
-              Card Security
-            </h3>
-            <div className="space-y-4">
-              {[
-                { label: 'Online Spending', active: true, icon: Globe },
-                { label: 'ATM Access', active: false, icon: Landmark },
-                { label: 'Tap & Pay', active: true, icon: Smartphone },
-              ].map((setting) => (
-                <div key={setting.label} className="flex items-center justify-between p-4 bg-[#0A0E17]/50 rounded-2xl border border-white/5 group hover:border-white/20 transition-all">
-                  <div className="flex items-center gap-3">
-                    <setting.icon size={18} className="text-gray-500 group-hover:text-white transition-colors" />
-                    <span className="text-sm font-medium text-gray-300">{setting.label}</span>
-                  </div>
-                  <div 
-                    className={`w-12 h-6 rounded-full p-1 cursor-pointer transition-all relative ${setting.active ? 'bg-[#39FF14]' : 'bg-gray-700'}`}
-                  >
-                    <motion.div 
-                      animate={{ x: setting.active ? 24 : 0 }}
-                      className={`w-4 h-4 bg-white rounded-full shadow-lg`} 
-                    />
-                  </div>
-                </div>
-              ))}
+                {activeCard.status === 'Active' ? (
+                  <>
+                    <Snowflake size={16} />
+                    Freeze card
+                  </>
+                ) : (
+                  <>
+                    <Unlock size={16} />
+                    Unfreeze card
+                  </>
+                )}
+              </button>
             </div>
-            
-            <div className="pt-6 space-y-4">
-              <div className="flex justify-between items-end">
-                 <div>
-                    <p className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">Monthly Spending Limit</p>
-                    <p className="text-xl font-bold font-mono text-white">R {activeCard.spent.toLocaleString()} <span className="text-gray-500 text-sm">/ R {activeCard.limit.toLocaleString()}</span></p>
-                 </div>
-                 <div className="flex gap-2">
-                    <button 
-                      onClick={() => adjustLimit(-1000)}
-                      className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10"
-                    >
-                      -
-                    </button>
-                    <button 
-                      onClick={() => adjustLimit(1000)}
-                      className="w-8 h-8 rounded-lg bg-[#10B981]/10 border border-[#10B981]/30 flex items-center justify-center text-[#10B981] hover:bg-[#10B981]/20"
-                    >
-                      +
-                    </button>
-                 </div>
-              </div>
-              <div className="h-3 w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
-                <motion.div 
-                  initial={{ width: 0 }}
-                  animate={{ width: `${Math.min(100, spentPercentage)}%` }}
-                  transition={{ duration: 1, ease: "easeOut" }}
-                  className={`h-full bg-gradient-to-r ${spentPercentage > 90 ? 'from-red-500 to-orange-500' : 'from-[#0f766e] to-[#10B981]'} shadow-[0_0_15px_rgba(16,185,129,0.35)]`} 
-                />
-              </div>
-              {spentPercentage > 90 && (
-                <p className="text-[10px] text-orange-400 flex items-center gap-1 font-bold uppercase tracking-widest">
-                  <AlertTriangle size={12} /> Near Spending Limit
+          </div>
+        </section>
+
+        {/* SECURITY SETTINGS */}
+        <aside className="space-y-5">
+          <div className="rounded-3xl border border-white/[0.08] bg-slate-900/60 p-5 sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-300/10 text-cyan-200">
+                <ShieldCheck size={20} />
+              </span>
+              <div>
+                <h2 className="font-bold text-white">
+                  Card security
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Control card usage preferences
                 </p>
+              </div>
+            </div>
+
+            <div className="mt-6 space-y-3">
+              {securityOptions.map(
+                ({ key, label, description, Icon }) => (
+                  <div
+                    key={key}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-slate-400">
+                        <Icon size={17} />
+                      </span>
+
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-200">
+                          {label}
+                        </p>
+                        <p className="mt-1 text-[11px] text-slate-500">
+                          {description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={securitySettings[key]}
+                      aria-label={label}
+                      onClick={() => toggleSetting(key)}
+                      className={`relative h-6 w-11 shrink-0 rounded-full p-1 transition ${
+                        securitySettings[key]
+                          ? 'bg-cyan-300'
+                          : 'bg-slate-700'
+                      }`}
+                    >
+                      <span
+                        className={`block h-4 w-4 rounded-full bg-white shadow transition-transform ${
+                          securitySettings[key]
+                            ? 'translate-x-5'
+                            : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
+                  </div>
+                )
               )}
             </div>
+
+            <div className="mt-5 flex items-start gap-2 rounded-xl bg-amber-300/[0.05] p-3">
+              <AlertCircle
+                size={15}
+                className="mt-0.5 shrink-0 text-amber-300"
+              />
+              <p className="text-[11px] leading-5 text-slate-400">
+                These settings demonstrate the interface. They do not
+                change a live card or payment network setting.
+              </p>
+            </div>
           </div>
 
-           <div className="p-6 bg-gradient-to-br from-emerald-500/10 to-transparent border border-emerald-500/20 rounded-3xl space-y-3">
-             <div className="flex items-center gap-2 text-emerald-300 font-bold text-sm">
-                <Globe size={16} /> Global Acceptance
-             </div>
-             <p className="text-xs text-gray-500 leading-relaxed font-medium">
-                Your Current Mastercard is active for international use. No foreign exchange markups applied to ZAR-based transactions.
-             </p>
+          {/* SECURITY INFORMATION */}
+          <div className="rounded-3xl border border-cyan-300/15 bg-gradient-to-br from-cyan-300/[0.08] to-slate-900/70 p-5 sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-300/10 text-cyan-200">
+                <Lock size={18} />
+              </span>
+              <h3 className="font-bold text-white">
+                Keep your card safe
+              </h3>
+            </div>
+
+            <p className="mt-3 text-xs leading-6 text-slate-400">
+              Never share your PIN, password or one-time password.
+              Only use trusted payment channels and contact support
+              if you notice suspicious activity.
+            </p>
+
+            <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-cyan-200">
+              <ShieldCheck size={15} />
+              Security first
+            </div>
           </div>
-        </div>
+        </aside>
       </div>
+
+      {/* NOTIFICATION */}
+      <AnimatePresence>
+        {notice && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            className="fixed bottom-24 left-1/2 z-[120] flex max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-3 rounded-xl border border-white/10 bg-slate-900 px-4 py-3 text-xs font-medium text-slate-200 shadow-2xl"
+          >
+            <Check
+              size={16}
+              className="shrink-0 text-emerald-300"
+            />
+            <span>{notice}</span>
+            <button
+              type="button"
+              onClick={() => setNotice('')}
+              aria-label="Dismiss notification"
+              className="ml-1 text-lg leading-none text-slate-500 hover:text-white"
+            >
+              ×
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

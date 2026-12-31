@@ -1,323 +1,35 @@
-import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-  ArrowLeftRight,
-  Wallet,
-  CreditCard,
-  Send,
-  Clock3,
-  Settings,
-  ShieldCheck,
-  Home,
-  ChevronDown,
-  LogOut,
-  Menu,
-  X,
-  Info,
-  Database,
-  RefreshCw
-} from 'lucide-react';
-
-interface NavbarProps {
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
-  isConnected: boolean;
-  onDisconnect: () => void;
-  onToggleLanding: () => void;
-  onNavigate: (target: string) => void;
-  isLandingMode: boolean;
-  dbStatus?: 'connected' | 'syncing' | 'error';
+  userName?: string;
 }
 
-const accountLinks = [
-  { label: 'Profile & settings', target: 'Settings', icon: Settings },
-  { label: 'Security', target: 'security', icon: ShieldCheck },
-  { label: 'About Current', target: 'protocol', icon: Info }
-];
-
-const Navbar: React.FC<NavbarProps> = ({
-  activeTab,
-  setActiveTab,
-  isConnected,
-  onDisconnect,
-  onToggleLanding,
-  onNavigate,
-  isLandingMode,
-  dbStatus = 'connected'
-}) => {
-  const [accountOpen, setAccountOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const tabs = [
-    { label: 'Swap', icon: ArrowLeftRight },
+const Navbar: React.FC<NavbarProps> = ({ activeTab, setActiveTab, isConnected, onDisconnect, onToggleLanding, onNavigate, isLandingMode, dbStatus = 'connected', isBusiness = false, userName }) => {
+  const items = [
+    { label: 'Dashboard', icon: LayoutDashboard },
+    ...(isBusiness ? [{ label: 'Business', icon: Building2 }] : []),
     { label: 'Assets', icon: Wallet },
     { label: 'Cards', icon: CreditCard },
-    { label: 'Payments', shortLabel: 'Pay', icon: Send },
-    { label: 'Activity', icon: Clock3 }
+    { label: 'Payments', icon: Send },
+    { label: 'Activity', icon: Activity },
+    { label: 'Swap', icon: ArrowLeftRight },
   ];
+  const select = (tab: string) => { setActiveTab(tab); onNavigate('dashboard'); };
+  const Brand = <button onClick={() => isLandingMode ? window.scrollTo({ top: 0, behavior: 'smooth' }) : select('Dashboard')} className="flex items-center gap-3 text-left"><img src="/favicon.svg" alt="Current" className="h-10 w-10"/><span className="text-xl font-bold tracking-tight text-white">Current</span></button>;
 
-  const landingLinks = [
-    { label: 'How it works', target: '#features' },
-    { label: 'Safety', target: 'security' },
-    { label: 'About', target: 'protocol' }
-  ];
+  if (isLandingMode) return <header className="fixed inset-x-0 top-0 z-50 border-b border-white/[0.07] bg-[#06111d]/90 px-4 py-3 backdrop-blur-xl"><div className="mx-auto flex max-w-7xl items-center justify-between">{Brand}<div className="flex items-center gap-2"><button onClick={() => onNavigate('security')} className="hidden rounded-xl px-4 py-2 text-sm text-slate-300 hover:bg-white/5 sm:block">Security</button><button onClick={onToggleLanding} className="rounded-xl bg-emerald-400 px-5 py-2.5 text-sm font-bold text-[#06111d]">{isConnected ? 'Open account' : 'Sign in'}</button></div></div></header>;
 
-  const goToTab = (tab: string) => {
-    setActiveTab(tab);
-    onNavigate('dashboard');
-    setMobileMenuOpen(false);
-    setAccountOpen(false);
-  };
-
-  const goToPage = (target: string) => {
-    if (target.startsWith('#') && isLandingMode) {
-      document.getElementById(target.slice(1))?.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      onNavigate(target.replace('#', ''));
-    }
-    setMobileMenuOpen(false);
-    setAccountOpen(false);
-  };
-
-  return (
-    <>
-      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-5 md:pt-4">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#0b1422]/90 px-3 py-3 shadow-[0_16px_50px_rgba(0,0,0,.35)] backdrop-blur-2xl md:rounded-2xl md:px-5">
-          <button
-            type="button"
-            onClick={() => isLandingMode ? window.scrollTo({ top: 0, behavior: 'smooth' }) : goToTab('Swap')}
-            className="flex shrink-0 items-center gap-2.5 rounded-xl text-left"
-            aria-label="Current home"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-200/15 bg-sky-300/10 text-sky-200">
-              <ArrowLeftRight size={19} strokeWidth={2.1} />
-            </span>
-            <span className="text-[17px] font-semibold tracking-tight text-white">Current</span>
-          </button>
-
-          {!isLandingMode && isConnected && (
-            <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-2 lg:flex">
-              {dbStatus === 'syncing'
-                ? <RefreshCw size={12} className="animate-spin text-amber-300" />
-                : <Database size={12} className="text-emerald-300" />}
-              <span className="text-[11px] text-slate-400">
-                {dbStatus === 'syncing' ? 'Saving demo changes' : 'Demo account'}
-              </span>
-            </div>
-          )}
-
-          {isLandingMode ? (
-            <div className="hidden items-center gap-1 md:flex">
-              {landingLinks.map((link) => (
-                <button
-                  type="button"
-                  key={link.label}
-                  onClick={() => goToPage(link.target)}
-                  className="rounded-xl px-3 py-2.5 text-sm text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
-                >
-                  {link.label}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={onToggleLanding}
-                className="ml-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-100"
-              >
-                {isConnected ? 'Open account' : 'Sign in'}
-              </button>
-            </div>
-          ) : (
-            <>
-              <div className="hidden items-center gap-1 rounded-xl border border-white/[0.07] bg-white/[0.035] p-1 md:flex">
-                {tabs.map(({ label, icon: Icon }) => {
-                  const selected = activeTab === label;
-                  return (
-                    <button
-                      type="button"
-                      key={label}
-                      onClick={() => goToTab(label)}
-                      className={`relative flex items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm transition ${
-                        selected
-                          ? 'bg-white text-slate-950 shadow-sm'
-                          : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
-                      }`}
-                    >
-                      <Icon size={15} />
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="relative flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setAccountOpen((open) => !open)}
-                  className="flex min-h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-sm text-slate-200 transition hover:bg-white/10"
-                  aria-expanded={accountOpen}
-                  aria-label="Open account menu"
-                >
-                  <span className="h-2 w-2 rounded-full bg-emerald-300" />
-                  <span className="hidden sm:inline">Account</span>
-                  <ChevronDown size={14} className={`text-slate-400 transition-transform ${accountOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                <AnimatePresence>
-                  {accountOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 8, scale: .98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 6, scale: .98 }}
-                      transition={{ duration: .16 }}
-                      className="absolute right-0 top-full mt-2 hidden w-60 overflow-hidden rounded-2xl border border-white/10 bg-[#101b2b] p-2 shadow-2xl md:block"
-                    >
-                      <div className="mb-1 border-b border-white/[0.08] px-3 py-3">
-                        <p className="text-sm font-medium text-white">Your account</p>
-                        <p className="mt-1 text-xs text-slate-500">Manage your details and preferences</p>
-                      </div>
-                      {accountLinks.map(({ label, target, icon: Icon }) => (
-                        <button
-                          type="button"
-                          key={target}
-                          onClick={() => target === 'Settings' ? goToTab('Settings') : goToPage(target)}
-                          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
-                        >
-                          <Icon size={16} className="text-slate-400" />
-                          {label}
-                        </button>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => { onDisconnect(); setAccountOpen(false); }}
-                        className="mt-1 flex w-full items-center gap-3 rounded-xl border-t border-white/[0.08] px-3 py-3 text-left text-sm text-rose-300 transition hover:bg-rose-400/[0.08]"
-                      >
-                        <LogOut size={16} />
-                        Sign out
-                      </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </>
-          )}
-
-          {isLandingMode && (
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((open) => !open)}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 text-slate-200 md:hidden"
-              aria-label="Open navigation"
-            >
-              {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          )}
-        </nav>
-
-        <AnimatePresence>
-          {isLandingMode && mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              className="mx-auto mt-2 max-w-7xl rounded-2xl border border-white/10 bg-[#101b2b]/95 p-2 shadow-xl backdrop-blur-xl md:hidden"
-            >
-              {landingLinks.map((link) => (
-                <button
-                  type="button"
-                  key={link.label}
-                  onClick={() => goToPage(link.target)}
-                  className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-sm text-slate-200 hover:bg-white/[0.06]"
-                >
-                  {link.label}
-                  <span className="text-slate-500">›</span>
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => { onToggleLanding(); setMobileMenuOpen(false); }}
-                className="mt-1 w-full rounded-xl bg-white px-4 py-3 text-sm font-semibold text-slate-950"
-              >
-                {isConnected ? 'Open account' : 'Sign in'}
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
-
-      {!isLandingMode && isConnected && (
-        <div className="fixed inset-x-3 bottom-3 z-50 md:hidden">
-          <div className="mx-auto flex max-w-md items-center justify-around rounded-2xl border border-white/10 bg-[#0b1422]/95 px-1.5 py-2 shadow-[0_16px_50px_rgba(0,0,0,.55)] backdrop-blur-2xl">
-            {tabs.map(({ label, shortLabel, icon: Icon }) => {
-              const selected = activeTab === label;
-              return (
-                <button
-                  type="button"
-                  key={label}
-                  onClick={() => goToTab(label)}
-                  className={`flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 transition ${
-                    selected ? 'bg-sky-300/10 text-sky-200' : 'text-slate-400 hover:text-white'
-                  }`}
-                  aria-current={selected ? 'page' : undefined}
-                >
-                  <Icon size={18} strokeWidth={selected ? 2.2 : 1.8} />
-                  <span className="text-[10px] font-medium">{shortLabel || label}</span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setAccountOpen((open) => !open)}
-              className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 ${
-                accountOpen ? 'bg-sky-300/10 text-sky-200' : 'text-slate-400'
-              }`}
-              aria-label="More account options"
-            >
-              <Menu size={18} />
-              <span className="text-[10px] font-medium">More</span>
-            </button>
-          </div>
-          <AnimatePresence>
-            {accountOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 8 }}
-                className="mb-2 ml-auto w-60 rounded-2xl border border-white/10 bg-[#101b2b] p-2 shadow-2xl"
-              >
-                {accountLinks.map(({ label, target, icon: Icon }) => (
-                  <button
-                    type="button"
-                    key={target}
-                    onClick={() => target === 'Settings' ? goToTab('Settings') : goToPage(target)}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-slate-300 hover:bg-white/[0.06]"
-                  >
-                    <Icon size={16} />
-                    {label}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => { onToggleLanding(); setAccountOpen(false); }}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-slate-300 hover:bg-white/[0.06]"
-                >
-                  <Home size={16} />
-                  Home
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { onDisconnect(); setAccountOpen(false); }}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-rose-300 hover:bg-rose-400/[0.08]"
-                >
-                  <LogOut size={16} />
-                  Sign out
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      )}
-    </>
-  );
+  return <>
+    <aside className="cb-sidebar fixed inset-y-0 left-0 z-40 hidden w-[218px] flex-col border-r border-white/[0.07] bg-[#07121f] px-4 py-6 lg:flex">
+      <div className="mb-10 px-2">{Brand}</div>
+      <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-600">Workspace</p>
+      <nav className="flex-1 space-y-1">{items.map(({label,icon:Icon}) => <button key={label} onClick={() => select(label)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition ${activeTab === label ? 'cb-nav-active text-white' : 'text-slate-400 hover:bg-white/[0.045] hover:text-white'}`}><Icon size={18}/>{label}</button>)}</nav>
+      <button onClick={() => select('Settings')} className={`mb-2 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold ${activeTab === 'Settings' ? 'cb-nav-active text-white' : 'text-slate-400 hover:bg-white/[0.045] hover:text-white'}`}><Settings size={18}/>Settings</button>
+      <div className="border-t border-white/[0.07] pt-4">
+        <div className="mb-3 flex items-center gap-2 px-2"><span className={`h-2 w-2 rounded-full ${dbStatus === 'error' ? 'bg-rose-400' : dbStatus === 'syncing' ? 'bg-amber-300' : 'bg-emerald-400'}`}/><span className="text-[11px] text-slate-500">{dbStatus === 'error' ? 'Local save issue' : dbStatus === 'syncing' ? 'Saving preview' : 'Preview account'}</span></div>
+        <div className="flex items-center gap-2 rounded-xl bg-white/[0.035] p-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-700 text-xs font-bold text-white">{(userName || 'CB').slice(0,2).toUpperCase()}</span><span className="min-w-0 flex-1 truncate text-xs font-semibold text-slate-200">{userName || 'Account'}</span><button title="Sign out" onClick={onDisconnect} className="text-slate-500 hover:text-rose-300"><LogOut size={16}/></button></div>
+      </div>
+    </aside>
+    <header className="cb-mobile-top fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-white/[0.07] bg-[#06111d]/90 px-4 py-3 backdrop-blur-xl lg:hidden">{Brand}<div className="flex items-center gap-3"><span className="h-2 w-2 rounded-full bg-emerald-400"/><button onClick={onDisconnect} title="Sign out" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.07] text-slate-200"><LogOut size={17}/></button></div></header>
+    <nav className="cb-bottom-nav fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-white/[0.09] bg-[#06111d]/95 px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-xl lg:hidden">{(isBusiness ? [{label:'Dashboard',icon:Home},{label:'Business',icon:Building2},{label:'Payments',icon:Send},{label:'Activity',icon:Activity},{label:'More',icon:MoreHorizontal}] : [{label:'Dashboard',icon:Home},{label:'Assets',icon:Wallet},{label:'Cards',icon:CreditCard},{label:'Payments',icon:Send},{label:'More',icon:MoreHorizontal}]).map(({label,icon:Icon}) => <button key={label} onClick={() => label === 'More' ? onNavigate('Settings') : select(label)} className={`flex min-w-0 flex-col items-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold ${activeTab === label || (label === 'More' && activeTab === 'Settings') ? 'text-emerald-300' : 'text-slate-500'}`}><Icon size={20}/>{label}</button>)}</nav>
+  </>;
 };
 
 export default Navbar;
